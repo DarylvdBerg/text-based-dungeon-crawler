@@ -2,6 +2,7 @@ package ui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 type Model struct {
@@ -23,6 +24,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// TODO: This should show a "Are you sure pop up and save"
 			return m, tea.Quit
 		}
+
+	case tea.WindowSizeMsg:
+		m.width = msg.Width
+		m.height = msg.Height
 	}
 	var cmd tea.Cmd
 	m.Screen, cmd = m.Screen.Update(msg)
@@ -30,5 +35,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m Model) View() tea.View {
-	return m.Screen.View()
+	if m.width == 0 {
+		return tea.NewView("")
+	}
+
+	view := m.Screen.View()
+	view.Content = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, view.Content)
+	view.Content = BaseStyle.Render(view.Content)
+	return view
 }

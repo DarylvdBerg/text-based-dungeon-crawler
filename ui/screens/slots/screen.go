@@ -5,84 +5,87 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	model "github.com/DarylvdBerg/text-based-dungeon-crawler/system"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/core"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
 )
-
-type ChosenSlot struct {
-	Index int
-	Slot  *model.Slot
-}
 
 type Model struct {
 	slots   []*model.Slot
-	cursor  int
 	loading bool
+	cursor  int
 	width   int
 	height  int
 }
 
-func NewLoading() Model {
+type slotsLoadingMsg []*model.Slot
+
+func NewScreen() tea.Model {
 	return Model{loading: true}
 }
 
-func New(slots []*model.Slot) Model {
-	return Model{slots: slots}
-}
+func readSlots() []*model.Slot {
+	system := model.System{}
+	slots := make([]*model.Slot, system.AvailableSlots())
+	for i := range slots {
+		slots[i] = core.ReadSave(i)
+	}
 
-func (m Model) Models() []tea.Model {
-	return nil
+	return slots
 }
 
 func (m Model) Init() tea.Cmd {
-	return nil
+	return func() tea.Msg { return slotsLoadingMsg(readSlots()) }
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.width, m.height = msg.Width, msg.Height
-	case tea.KeyMsg:
+	case slotsLoadingMsg:
+		m.slots = msg
+		m.loading = false
+		return m, nil
+
+	case tea.KeyPressMsg:
+
+		// If data is loading we return as default.
 		if m.loading {
 			return m, nil
 		}
+
 		switch msg.String() {
-		case "up", "k":
+		case "k", "up":
 			if m.cursor > 0 {
 				m.cursor--
 			}
-		case "down", "j":
+		case "j", "down":
 			if m.cursor < len(m.slots)-1 {
 				m.cursor++
 			}
 		case "enter":
-			i := m.cursor
-			return m, func() tea.Msg { return ChosenSlot{Index: i, Slot: m.slots[i]} }
+			break
 		}
 	}
-
 	return m, nil
 }
+
 func (m Model) View() tea.View {
 	if m.loading {
-		return tea.NewView("Loading saves..")
+		return tea.NewView("Loading save files...")
 	}
 
-	var b strings.Builder
-	b.WriteString("Choose a save slot\n\n")
-	for i, s := range m.slots {
+	var s strings.Builder
+	s.WriteString("Choose a save file\n\n")
+	for i, slot := range m.slots {
 		cursor := " "
-		if i == m.cursor {
-			cursor = "> "
+		if m.cursor == i {
+			cursor = ">"
 		}
-		name := "New Game"
-		if s != nil {
-			name = s.Name
+
+		title := "Empty slot"
+		if slot != nil {
+			title = slot.Name
 		}
-		_, err := fmt.Fprintf(&b, "%s%d. %s\n", cursor, i+1, name)
-		if err != nil {
-			return tea.NewView("")
-		}
+
+		s.WriteString(fmt.Sprintf("%s %s \n", cursor, title))
 	}
-	b.WriteString("\n up/down move * enter select")
-	return tea.NewView(b.String())
+	return tea.NewView(s.String())
 }

@@ -3,6 +3,7 @@ package ui
 import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/layout"
 )
 
 type Model struct {
@@ -40,7 +41,13 @@ func (m Model) View() tea.View {
 	}
 
 	view := m.Screen.View()
-	view.Content = lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, view.Content)
+	l := layout.Layout{H: lipgloss.NBSP, V: lipgloss.NBSP}
+
+	if p, ok := m.Screen.(layout.Position); ok {
+		l = p.Layout()
+	}
+
+	view.Content = lipgloss.Place(m.width, m.height, l.H, l.V, view.Content)
 	view.Content = BaseStyle.Render(view.Content)
 	return view
 }

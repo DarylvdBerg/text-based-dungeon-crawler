@@ -6,9 +6,11 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	gameModel "github.com/DarylvdBerg/text-based-dungeon-crawler/game/model"
+	"charm.land/lipgloss/v2"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/core"
-	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
+	gameModel "github.com/DarylvdBerg/text-based-dungeon-crawler/system/game"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/layout"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/game"
 )
 
@@ -25,6 +27,10 @@ type slotsLoadingMsg []*model.Slot
 
 func NewScreen(system model.System) tea.Model {
 	return Model{loading: true, system: system}
+}
+
+func (m Model) Layout() layout.Layout {
+	return layout.Layout{H: lipgloss.Center, V: lipgloss.Center}
 }
 
 func (m Model) readSlots() []*model.Slot {
@@ -100,5 +106,5 @@ func (m Model) View() tea.View {
 
 		s.WriteString(fmt.Sprintf("%s %s \n", cursor, title))
 	}
-	return tea.NewView(s.String())
+	return tea.NewView(lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, s.String()))
 }

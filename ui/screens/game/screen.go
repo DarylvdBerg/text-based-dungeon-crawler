@@ -2,7 +2,7 @@ package game
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system"
 )
 
 type Model struct {

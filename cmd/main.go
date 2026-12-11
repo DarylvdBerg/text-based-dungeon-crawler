@@ -6,8 +6,8 @@ import (
 	"os"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/core"
-	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/slots"
 )

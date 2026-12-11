@@ -3,6 +3,7 @@ package core
 import (
 	"encoding/json/v2"
 	"errors"
+	"fmt"
 	"log"
 	"log/slog"
 	"os"
@@ -79,6 +80,18 @@ func getFilesDir() string {
 	return files
 }
 
+func NewSave(index int, slot *model.Slot) {
+	saveFile := "game_" + strconv.Itoa(index+1) + ".json"
+	data, err := json.Marshal(slot)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	saveFileDir := filepath.Join(getFilesDir(), fmt.Sprintf("save/%s", saveFile))
+	slog.Debug(saveFileDir)
+	err = os.WriteFile(saveFileDir, data, os.ModePerm)
+}
+
 func WriteSave(system model.System, index int) {
 	slot, err := system.GetSlot(index)
 	if err != nil {
@@ -98,7 +111,7 @@ func WriteSave(system model.System, index int) {
 }
 
 func ReadSave(index int) *model.Slot {
-	file := filepath.Join(getFilesDir(), "save/"+strconv.Itoa(index+1)+".json")
+	file := filepath.Join(getFilesDir(), "save/game_"+strconv.Itoa(index+1)+".json")
 	data, err := os.ReadFile(file)
 
 	slog.Debug("Read save file", slog.String("file", file))

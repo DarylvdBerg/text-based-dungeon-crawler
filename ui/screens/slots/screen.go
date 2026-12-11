@@ -2,15 +2,19 @@ package slots
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
+	gameModel "github.com/DarylvdBerg/text-based-dungeon-crawler/game/model"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/core"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/game"
 )
 
 type Model struct {
 	slots   []*model.Slot
+	system  model.System
 	loading bool
 	cursor  int
 	width   int
@@ -19,13 +23,12 @@ type Model struct {
 
 type slotsLoadingMsg []*model.Slot
 
-func NewScreen() tea.Model {
-	return Model{loading: true}
+func NewScreen(system model.System) tea.Model {
+	return Model{loading: true, system: system}
 }
 
-func readSlots() []*model.Slot {
-	system := model.System{}
-	slots := make([]*model.Slot, system.AvailableSlots())
+func (m Model) readSlots() []*model.Slot {
+	slots := make([]*model.Slot, m.system.AvailableSlots())
 	for i := range slots {
 		slots[i] = core.ReadSave(i)
 	}
@@ -34,7 +37,7 @@ func readSlots() []*model.Slot {
 }
 
 func (m Model) Init() tea.Cmd {
-	return func() tea.Msg { return slotsLoadingMsg(readSlots()) }
+	return func() tea.Msg { return slotsLoadingMsg(m.readSlots()) }
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -61,7 +64,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.cursor++
 			}
 		case "enter":
-			break
+			slog.Debug("Cursor", "index", m.cursor)
+			selectedSlot := m.slots[m.cursor]
+			if selectedSlot == nil {
+				selectedSlot = &model.Slot{
+					Name: "Game 1",
+					Game: gameModel.Game{},
+				}
+				core.NewSave(m.cursor, selectedSlot)
+			}
+
+			return game.NewScreen(selectedSlot), nil
 		}
 	}
 	return m, nil

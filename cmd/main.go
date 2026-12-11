@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/core"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/system/model"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/slots"
 )
@@ -41,7 +42,8 @@ func main() {
 	}(f)
 
 	core.Initialize()
-	p := tea.NewProgram(ui.Model{Screen: slots.NewScreen()})
+	system := model.System{}
+	p := tea.NewProgram(ui.Model{Screen: slots.NewScreen(system)})
 	if _, err := p.Run(); err != nil {
 		slog.Error("tui crashed", slog.Any("err", err))
 		os.Exit(1)

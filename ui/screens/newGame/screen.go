@@ -7,13 +7,24 @@ import (
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/layout"
 )
 
+type Section int
+
+const (
+	SectionUnknown    Section = iota
+	SectionPlayerName         = 1
+	SectionStats              = 2
+)
+
+type switchSectionMsg Section
+
 type Model struct {
-	slot   *model.Slot
-	system model.System
+	slot    *model.Slot
+	system  model.System
+	section Section
 }
 
 func NewScreen(system model.System) tea.Model {
-	return Model{}
+	return Model{section: SectionPlayerName}
 }
 
 func (m Model) Layout() layout.Layout {
@@ -25,9 +36,21 @@ func (m Model) Init() tea.Cmd {
 }
 
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.KeyPressMsg:
+		switch msg.String() {
+		}
+	}
 	return m, nil
 }
 
 func (m Model) View() tea.View {
-	return tea.NewView("")
+	switch m.section {
+	case SectionPlayerName:
+		return tea.NewView("Player name view")
+	case SectionStats:
+		return tea.NewView("Player stats view")
+	default:
+		panic("unhandled default case")
+	}
 }

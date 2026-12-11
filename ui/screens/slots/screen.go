@@ -12,6 +12,7 @@ import (
 	gameModel "github.com/DarylvdBerg/text-based-dungeon-crawler/system/game"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/layout"
 	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/game"
+	"github.com/DarylvdBerg/text-based-dungeon-crawler/ui/screens/newGame"
 )
 
 type Model struct {
@@ -77,8 +78,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					Name: "Game 1",
 					Game: gameModel.Game{},
 				}
-				core.NewSave(m.cursor, selectedSlot)
-				
+				return newGame.NewScreen(m.system), nil
 			}
 
 			return game.NewScreen(selectedSlot), nil

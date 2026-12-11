@@ -78,6 +78,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					Game: gameModel.Game{},
 				}
 				core.NewSave(m.cursor, selectedSlot)
+				
 			}
 
 			return game.NewScreen(selectedSlot), nil
